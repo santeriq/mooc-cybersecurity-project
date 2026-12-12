@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.hashers import make_password, check_password
+
 from .models import User
 from .helpers import password_validation
 
@@ -16,15 +18,25 @@ def login(request):
     if request.method == "POST":
         username = request.POST.get("username").lower()
         password = request.POST.get("password")
+        password_correct = False
 
         print("Username: ", username)
         print("Password: ", password)
 
+
         # Check if the user exists and if passwords match.
         try:
             user = User.objects.get(username=username)
-            if password == user.password:
-                return redirect("/main/")
+
+            # Check if the password is hashed.
+            # This is here just to make the vulnerability togglable.
+            if user.password_hashed:
+                password_correct = check_password(password, user.password)
+            else:
+                password_correct = (password == user.password)
+
+            if password_correct:
+                return redirect("/chat/")
             else:
                 print("Wrong password")
                 return render(request, "login.html")
@@ -44,9 +56,11 @@ def register(request):
         password = request.POST.get("password")
 
 
-        # Lets implement this the dumb way.
+        # Lets implement this the dumb way to make fixes togglable easily.
         valid_username = True
         valid_password = True
+        password_hashing = False
+
 
 
         # Check if the username already exists
@@ -56,20 +70,40 @@ def register(request):
         
         # Check if the password is at least 10 characters long
         '''
+        # FLAW 4:
+        # (4) Identification and Authentication Failures
         if not password_validation(password):
             valid_password = False
         '''
 
+
+        # Implementing the password hashing.
+        '''
+        # FLAW 2:
+        # (2) Cryptographic Failures
+        password_hashing = True
+        '''
+
+
+        if (valid_password and password_hashing):
+            final_password = make_password(password)
+
+        if (valid_password and not password_hashing):
+            final_password = password
+
+        
+
         if (valid_username and valid_password):
             User.objects.create(
                 username=username,
-                password=password,
+                password=final_password,
+                password_hashed=password_hashing,
             )
 
             print("User created:", username)
-            print("Password:", password)
+            print("Password:", final_password)
 
-            return redirect("/main")
+            return redirect("/chat")
         
         else:
             print("Failed to create user")
@@ -81,5 +115,5 @@ def register(request):
 
 # <================= THIS LATER ========================>
 # @login_required
-def main(request):
-    return render(request, "main.html")
+def chat(request):
+    return render(request, "chat.html")

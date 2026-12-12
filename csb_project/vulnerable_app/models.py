@@ -6,6 +6,7 @@ from django.db import models
 class User(models.Model):
     username = models.CharField(unique=True)
     password = models.CharField()
+    password_hashed = models.BooleanField(default=False)
 
     def __str__(self):
         return self.username
@@ -13,4 +14,3 @@ class User(models.Model):
 
 class Chats(models.Model):
     chat_name = models.CharField()
-    
