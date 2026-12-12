@@ -28,6 +28,9 @@ how to fix it...
 
 FLAW 1:
 (1) Broken Access Control
+Where:
+Description:
+Fix:
 
 
 FLAW 2:
@@ -38,6 +41,9 @@ Fix: Hash the password before storing it and then store the hash. To validate pa
 
 FLAW3:
 (3) Injection
+Where:
+Description:
+Fix:
 
 FLAW 4:
 (4) Identification and Authentication Failures
@@ -49,6 +55,6 @@ In this case the password check will be at least 10 characters long. Enable this
 
 FLAW 5:
 (5) Security Logging and Monitoring Failures.
-Where:
+Where: views.py, login()
 Description: No security logging and monitoring wrong password attempts. Currently the user has no limit to how many password attempts he can make. This allows the password to easily be bruteforced.
 Fix: Add a limit of 10 password attempts per day.

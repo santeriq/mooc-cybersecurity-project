@@ -1,4 +1,4 @@
-
+from time import time
 
 
 
@@ -10,3 +10,12 @@ def password_validation(password: str):
     if len(password) < 10:
         return False
     return True
+
+
+def day_has_passed(unix_timestamp: int):
+    time_delta = time() - unix_timestamp
+    minutes = time_delta / 60
+    hours = minutes / 60
+    if hours >= 24:
+        return True
+    return False

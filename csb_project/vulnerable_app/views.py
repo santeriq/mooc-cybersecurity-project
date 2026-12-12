@@ -3,8 +3,10 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import make_password, check_password
 
+from time import time
+
 from .models import User
-from .helpers import password_validation
+from .helpers import password_validation, day_has_passed
 
 # Create your views here.
 
@@ -19,30 +21,58 @@ def login(request):
         username = request.POST.get("username").lower()
         password = request.POST.get("password")
         password_correct = False
+        password_guess_allowed = True
 
         print("Username: ", username)
         print("Password: ", password)
 
 
+
+
         # Check if the user exists and if passwords match.
         try:
             user = User.objects.get(username=username)
+            login_attempts_left = (user.failed_login_attempts < 10)
+            day_passed = day_has_passed(user.last_failed_login_time)
 
-            # Check if the password is hashed.
-            # This is here just to make the vulnerability togglable.
-            if user.password_hashed:
-                password_correct = check_password(password, user.password)
-            else:
-                password_correct = (password == user.password)
 
-            if password_correct:
-                return redirect("/chat/")
+            '''
+            # FLAW 5:
+            # (5) Security Logging and Monitoring Failures.
+            if (not login_attempts_left and not day_passed):
+                password_guess_allowed = False
+            '''
+
+            if password_guess_allowed:
+                # Check if the password is hashed.
+                # This is here just to make the vulnerability togglable.
+                if user.password_hashed:
+                    password_correct = check_password(password, user.password)
+                else:
+                    password_correct = (password == user.password)
+
+                if password_correct:
+                    user.failed_login_attempts = 0
+                    user.save()
+                    return redirect("/chat/")
+                else:
+                    print("Wrong password")
+
+                    user.failed_login_attempts += 1
+                    user.last_failed_login_time = int(time())
+                    user.save()
+
+                    print("Attempts:", user.failed_login_attempts)
+                    print("Last failed login:", user.last_failed_login_time)
+
+                    return render(request, "login.html")
+
             else:
-                print("Wrong password")
+                print("No password guesses left")
                 return render(request, "login.html")
 
-        except:
-            print("Username not found")
+        except Exception as error:
+            print("Error logging in:", error)
 
 
     return render(request, 'login.html')
