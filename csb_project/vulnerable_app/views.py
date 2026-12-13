@@ -146,6 +146,8 @@ def register(request):
             return redirect("/chat")
         
         else:
+            print("Username:", username)
+            print("Password:", password)
             print("Failed to create user")
 
 
@@ -198,11 +200,12 @@ def chat(request):
         print("Message:", message)
 
         if sql_injection_allowed:
-
+            sql = f"""INSERT INTO vulnerable_app_messages (message_from_username, message) VALUES ('{username}', '{message}');"""
             print("SQL injection enabled")
+            print("SQL query:", sql)
             connection.ensure_connection()
             db_connection = connection.connection
-            db_connection.executescript(f"""INSERT INTO vulnerable_app_messages (message_from_username, message) VALUES ('{username}', '{message}');""")
+            db_connection.executescript(sql)
 
         else:
             print("SQL injection disabled")

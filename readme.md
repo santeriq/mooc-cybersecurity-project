@@ -24,35 +24,53 @@ This project was made to demonstrate some of the most common web page vulnerabil
 
 ### FLAW REPORT ###
 
-FLAW 1:
-(1) Broken Access Control
-Where: views.py, chat()
+---
+
+FLAW 1: Broken Access Control
+
+Where: Line 169. in [views.py](https://github.com/santeriq/mooc-cybersecurity-project/blob/ecdf98a0d1852186e786cb2c438f4475f6232013/csb_project/vulnerable_app/views.py#L169)
+
 Description: The request is not checked for a valid sessionid before letting the user access chat.
+
 Fix: Added userid and a check for it.
 
+---
 
-FLAW 2:
-(2) Cryptographic Failures
-Where: views.py, register()
+FLAW 2: Cryptographic Failures
+
+Where: Line 119. in [views.py](https://github.com/santeriq/mooc-cybersecurity-project/blob/ecdf98a0d1852186e786cb2c438f4475f6232013/csb_project/vulnerable_app/views.py#L119)
+
 Description: The password is currently being stored as plain text.
+
 Fix: Hash the password before storing it and then store the hash. To validate password you use django's check_password() function to check if the input password's hash matches the hash stored in the database.
 
-FLAW3:
-(3) Injection
-Where:
-Description:
-Fix:
+---
 
-FLAW 4:
-(4) Identification and Authentication Failures
-Where: views.py, register()
+FLAW 3: SQL Injection
+
+Where: Line 180. in [views.py](https://github.com/santeriq/mooc-cybersecurity-project/blob/ecdf98a0d1852186e786cb2c438f4475f6232013/csb_project/vulnerable_app/views.py#L180)
+
+Description: User input is being directly stitched to the SQL query. This allows the user to form a malicious query multiple ways. The vulnerability in this example is very made up because allowing multiline SQL script makes no logical sense here. It was used to implement it easier and giving the user more possibilities for malicious message contents. SQL injection is very possible even with a single line query.
+
+Fix: Most frameworks offer a safe way to add user input to the queries such as Django's models.
+
+---
+
+FLAW 4: Identification and Authentication Failures
+
+Where: Line 109. in [views.py](https://github.com/santeriq/mooc-cybersecurity-project/blob/ecdf98a0d1852186e786cb2c438f4475f6232013/csb_project/vulnerable_app/views.py#L109)
+
 Description: The function only checks whether the username already exists. There are no checks for the password length or how "brutable" it is. Will allow anything as a password currently, making bruting password fast.
+
 Fix: Add password validation. For example, password must be at least 10 characters long, contain at least one uppercase character, one special character, and one number. This will make the password harder to guess and slower to brute-force.
 In this case the password check will be at least 10 characters long. Enable this check by removing the multiline comment from register() function.
 
+---
 
-FLAW 5:
-(5) Security Logging and Monitoring Failures.
-Where: views.py, login()
-Description: No security logging and monitoring wrong password attempts. Currently the user has no limit to how many password attempts he can make. This allows the password to easily be bruteforced.
-Fix: Add a limit of 10 password attempts per day.
+FLAW 5: Security Logging and Monitoring Failures.
+
+Where: Line 42. in [views.py](https://github.com/santeriq/mooc-cybersecurity-project/blob/ecdf98a0d1852186e786cb2c438f4475f6232013/csb_project/vulnerable_app/views.py#L42)
+
+Description: No security logging and monitoring wrong password attempts. Currently the user has no limit to how many password attempts he or she can make. This allows the password to be easily bruteforced.
+
+Fix: An easy fix to this can be limiting the amount of tries user gets before a cooldown. In this project the fix is by implementing a 24 hour cooldown mechanism after 10 wrong attempts. However, this is not a great way to solve the issue. The same computer can continue bruteforcing the other accounts still. Some sort of a "shadow ban" should be implemented where the IP address is marked and all the requests from it will be immediately dropped for 24 hours.
