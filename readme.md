@@ -1,29 +1,19 @@
 
 
-We recommend that you use the 2021 list and use the following flaws:
-(1) Broken Access Control
-(2) Cryptographic Failures
-(3) Injection
-(4) Identification and Authentication Failures
-(5) Security Logging and Monitoring Failures.
+### INSTALLATION ###
+1. git clone https://github.com/santeriq/mooc-cybersecurity-project.git
+2. Navigate to /mooc-cybersecurity-project/csb_project
+3. python -m venv venv
+4. source venv/bin/activate
+5. pip install -r requirements.txt
 
 
+### RUN THE APP ###
+1. python manage.py makemigrations
+2. python manage.py migrate
+3. python manage.py runserver
+4. will most likely open on: http://127.0.0.1:8000/
 
-Chat app:
-1. login_page
-2. logged_in_page
-
-
-
-LINK: link to the repository
-installation instructions if needed
-
-
-### EXAMPLE ###
-FLAW 1:
-exact source link pinpointing flaw 1...
-description of flaw 1...
-how to fix it...
 
 
 ### Actual flaws ###
