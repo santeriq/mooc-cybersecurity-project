@@ -1,4 +1,11 @@
 
+### ABOUT PROJECT ###
+This project was made to demonstrate some of the most common web page vulnerabilities. The flaws and their fixes are all in the code. All the fixes to the flaws have been commented out with python's multiline comment. To patch the vulnerability just remove the multiline comments.
+
+### REQUIREMENTS ###
+1. Python 3.10+
+2. Pip
+3. Django
 
 ### INSTALLATION ###
 1. git clone https://github.com/santeriq/mooc-cybersecurity-project.git
@@ -8,15 +15,14 @@
 5. pip install -r requirements.txt
 
 
-### RUN THE APP ###
+### START THE APP ###
 1. python manage.py makemigrations
 2. python manage.py migrate
 3. python manage.py runserver
-4. will most likely open on: http://127.0.0.1:8000/
+4. the app will most likely open on http://127.0.0.1:8000/
 
 
-
-### Actual flaws ###
+### FLAW REPORT ###
 
 FLAW 1:
 (1) Broken Access Control
