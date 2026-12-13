@@ -8,11 +8,12 @@ class User(models.Model):
     password = models.CharField()
     password_hashed = models.BooleanField(default=False)
     failed_login_attempts = models.IntegerField(default=0)
-    last_failed_login_time = models.BigIntegerField(default=0, null=True, blank=True)
+    last_failed_login_time = models.BigIntegerField(default=0)
 
     def __str__(self):
         return self.username
 
 
-class Chats(models.Model):
-    chat_name = models.CharField()
+class Messages(models.Model):
+    message = models.CharField()
+    message_by_user_id = models.IntegerField()

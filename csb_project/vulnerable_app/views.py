@@ -1,5 +1,4 @@
 from django.shortcuts import render, redirect
-from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import make_password, check_password
 
@@ -15,7 +14,6 @@ def home(request):
     return redirect('login')
 
 
-@csrf_exempt
 def login(request):
     if request.method == "POST":
         username = request.POST.get("username").lower()
@@ -35,13 +33,18 @@ def login(request):
             login_attempts_left = (user.failed_login_attempts < 10)
             day_passed = day_has_passed(user.last_failed_login_time)
 
+            print(login_attempts_left)
+            print(day_passed)
 
             '''
             # FLAW 5:
             # (5) Security Logging and Monitoring Failures.
             if (not login_attempts_left and not day_passed):
                 password_guess_allowed = False
+            # FLAW 5.
             '''
+            
+            
 
             if password_guess_allowed:
                 # Check if the password is hashed.
@@ -53,8 +56,10 @@ def login(request):
 
                 if password_correct:
                     user.failed_login_attempts = 0
+                    user.last_failed_login_time = 0
                     user.save()
-                    return redirect("/chat/")
+                    request.session["user_id"] = user.id
+                    return redirect("/chat")
                 else:
                     print("Wrong password")
 
@@ -69,7 +74,7 @@ def login(request):
 
             else:
                 print("No password guesses left")
-                return render(request, "login.html")
+                return redirect("/suspicious_activity")
 
         except Exception as error:
             print("Error logging in:", error)
@@ -78,8 +83,6 @@ def login(request):
     return render(request, 'login.html')
 
 
-
-@csrf_exempt
 def register(request):
     if request.method == "POST":
         username = request.POST.get("username").lower()
@@ -104,6 +107,7 @@ def register(request):
         # (4) Identification and Authentication Failures
         if not password_validation(password):
             valid_password = False
+        # FLAW 4.
         '''
 
 
@@ -112,6 +116,7 @@ def register(request):
         # FLAW 2:
         # (2) Cryptographic Failures
         password_hashing = True
+        # FLAW 2.
         '''
 
 
@@ -143,7 +148,24 @@ def register(request):
 
 
 
-# <================= THIS LATER ========================>
-# @login_required
+def suspicious_activity(request):
+    return render(request, "suspicious_activity.html")
+
+
+def logout(request):
+    request.session.flush()
+    return redirect("login")
+
+
 def chat(request):
+
+    '''
+    # FLAW 1:
+    # (1) Broken Access Control
+    if "user_id" not in request.session:
+        return redirect("login")
+    # FLAW 1.
+    '''
+    
+
     return render(request, "chat.html")

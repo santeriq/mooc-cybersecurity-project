@@ -1,1 +1,11 @@
 Welcome to the main page.
+
+<form method="POST" action="/logout">
+    {% csrf_token %}
+    <button type="submit">Log out</button>
+</form>
+
+
+<p>Chat messages</p>
+
+{% for message in messages %}

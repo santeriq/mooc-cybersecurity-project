@@ -28,9 +28,9 @@ how to fix it...
 
 FLAW 1:
 (1) Broken Access Control
-Where:
-Description:
-Fix:
+Where: views.py, chat()
+Description: The request is not checked for a valid sessionid before letting the user access chat.
+Fix: Added userid and a check for it.
 
 
 FLAW 2:
