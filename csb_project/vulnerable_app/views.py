@@ -171,6 +171,7 @@ def chat(request):
         return redirect("login")
     # FLAW 1.
     '''
+    
 
     sql_injection_allowed = True
 
@@ -181,10 +182,11 @@ def chat(request):
     # FLAW 3.
     '''
 
+    username = request.session.get("username")
      
     if request.method == "GET":
         data = {
-            "username": request.session.get("username"),
+            "username": username,
             "messages": Messages.objects.all()
         }
 
@@ -200,10 +202,13 @@ def chat(request):
             print("SQL injection enabled")
             connection.ensure_connection()
             db_connection = connection.connection
-            db_connection.executescript(f"""INSERT INTO vulnerable_app_messages (message) VALUES ('{message}');""")
+            db_connection.executescript(f"""INSERT INTO vulnerable_app_messages (message_from_username, message) VALUES ('{username}', '{message}');""")
 
         else:
             print("SQL injection disabled")
-            Messages.objects.create(message=message)
+            Messages.objects.create(
+                message_from_username=username,
+                message=message
+                )
 
         return redirect("/chat")

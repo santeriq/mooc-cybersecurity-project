@@ -31,5 +31,5 @@
 <h4>Chat messages:</h2>
 
 {% for message in messages %}
-    <li>{{ message.message }}</li>
+    <p>{{ message.message_from_username }}: {{ message.message }}</p>
 {% endfor %}

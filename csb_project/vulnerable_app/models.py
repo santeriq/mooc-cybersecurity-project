@@ -4,7 +4,7 @@ from django.db import models
 
 
 class User(models.Model):
-    username = models.CharField(unique=True)
+    username = models.CharField(max_length=255, unique=True)
     password = models.CharField()
     password_hashed = models.BooleanField(default=False)
     failed_login_attempts = models.IntegerField(default=0)
@@ -15,5 +15,6 @@ class User(models.Model):
 
 
 class Messages(models.Model):
+    message_from_username = models.CharField(max_length=255, null=True, blank=True)
     message = models.TextField()
 
