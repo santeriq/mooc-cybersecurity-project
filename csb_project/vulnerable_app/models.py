@@ -15,5 +15,5 @@ class User(models.Model):
 
 
 class Messages(models.Model):
-    message = models.CharField()
-    message_by_user_id = models.IntegerField()
+    message = models.TextField()
+

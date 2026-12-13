@@ -19,3 +19,6 @@ def day_has_passed(unix_timestamp: int):
     if hours >= 24:
         return True
     return False
+
+def get_all_messages():
+    return []

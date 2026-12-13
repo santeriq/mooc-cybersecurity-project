@@ -1,4 +1,6 @@
-Welcome to the main page.
+<h2>Main chat room</h2>
+
+<p>Username: {{ username }}</p>
 
 <form method="POST" action="/logout">
     {% csrf_token %}
@@ -6,6 +8,28 @@ Welcome to the main page.
 </form>
 
 
-<p>Chat messages</p>
+<h4>Some info:</h4>
+
+<p>Please do not drop any tables 🥺</p>
+<p>You will have to create them back manually if you do...</p>
+
+<h4>Malicious messages:</h4>
+<p>Byebye all users'); DELETE FROM vulnerable_app_user; /*</p>
+<p>double message incoming'); INSERT INTO vulnerable_app_messages (message) VALUES ('wow it worked.'); /*</p>
+
+<h4>New message:</h4>
+
+<form method="POST" action="/chat">
+    {% csrf_token %}
+
+    <textarea name="message"></textarea>
+    <button type="submit">Send</button>
+</form>
+
+
+
+<h4>Chat messages:</h2>
 
 {% for message in messages %}
+    <li>{{ message.message }}</li>
+{% endfor %}

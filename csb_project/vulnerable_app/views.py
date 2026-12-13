@@ -2,9 +2,12 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import make_password, check_password
 
+# Lets implement this the dumb way to leave SQL injection vulnerability.
+from django.db import connection
+
 from time import time
 
-from .models import User
+from .models import User, Messages
 from .helpers import password_validation, day_has_passed
 
 # Create your views here.
@@ -59,6 +62,7 @@ def login(request):
                     user.last_failed_login_time = 0
                     user.save()
                     request.session["user_id"] = user.id
+                    request.session["username"] = username
                     return redirect("/chat")
                 else:
                     print("Wrong password")
@@ -137,6 +141,7 @@ def register(request):
 
             print("User created:", username)
             print("Password:", final_password)
+            request.session["username"] = username
 
             return redirect("/chat")
         
@@ -166,6 +171,39 @@ def chat(request):
         return redirect("login")
     # FLAW 1.
     '''
-    
 
-    return render(request, "chat.html")
+    sql_injection_allowed = True
+
+    '''
+    # FLAW 3:
+    # (3) Injection
+    sql_injection_allowed = False
+    # FLAW 3.
+    '''
+
+     
+    if request.method == "GET":
+        data = {
+            "username": request.session.get("username"),
+            "messages": Messages.objects.all()
+        }
+
+        return render(request, "chat.html", data)
+
+
+    if request.method == "POST":
+        message = request.POST.get("message")
+        print("Message:", message)
+
+        if sql_injection_allowed:
+
+            print("SQL injection enabled")
+            connection.ensure_connection()
+            db_connection = connection.connection
+            db_connection.executescript(f"""INSERT INTO vulnerable_app_messages (message) VALUES ('{message}');""")
+
+        else:
+            print("SQL injection disabled")
+            Messages.objects.create(message=message)
+
+        return redirect("/chat")
